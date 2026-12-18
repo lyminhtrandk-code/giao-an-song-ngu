@@ -178,8 +178,10 @@
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const M = 'http://schemas.openxmlformats.org/officeDocument/2006/math';
 const XMLNS = 'http://www.w3.org/XML/1998/namespace';
+const DEFAULT_MODEL = 'gemini-4-hydrogen';
 const MODELS = [
-  {id:'gemini-2.5-flash', name:'Gemini 2.5 Flash', note:'Mặc định · cân bằng'},
+  {id:'gemini-4-hydrogen', name:'Gemini 4 Hydrogen', note:'Ưu tiên 1 · mới nhất, có gói miễn phí'},
+  {id:'gemini-2.5-flash', name:'Gemini 2.5 Flash', note:'Dự phòng · cân bằng'},
   {id:'gemini-3-flash-preview', name:'Gemini 3 Flash', note:'Bản preview · mới hơn'},
   {id:'gemini-2.5-flash-lite', name:'Gemini 2.5 Flash-Lite', note:'Nhanh, tiết kiệm'},
   {id:'gemini-2.5-pro', name:'Gemini 2.5 Pro', note:'Chất lượng cao · cần trả phí'},
@@ -348,16 +350,18 @@ async function docxFromText(text){
 /* ================== Gemini: nhiều key + model dự phòng ================== */
 const keyState = {}; let keyCursor = 0;
 function getKeys(){ return (store.get('keys','')||'').split(/\s+/).map(s=>s.trim()).filter(Boolean); }
-function nextKey(){
+// Xoay vòng key: mỗi lượt gọi dùng key kế tiếp; hạn mức (429) tính riêng cho từng cặp key + model.
+function nextKey(model){
   const keys = getKeys(), now = Date.now();
   for(let i=0;i<keys.length;i++){
-    const k = keys[(keyCursor+i) % keys.length], st = keyState[k] || {};
-    if(!st.bad && !(st.until>now)){ keyCursor = (keyCursor+i+1) % keys.length; return k; }
+    const k = keys[(keyCursor+i) % keys.length];
+    if((keyState[k]||{}).bad || (keyState[model+'|'+k]||{}).until > now) continue;
+    keyCursor = (keyCursor+i+1) % keys.length; return k;
   }
   return null;
 }
 function orderedModels(){
-  const pick = store.get('model','gemini-2.5-flash'), custom = (store.get('customModel','')||'').trim();
+  const pick = store.get('model', DEFAULT_MODEL), custom = (store.get('customModel','')||'').trim();
   const list = [custom, pick, ...MODELS.map(m=>m.id)].filter(Boolean);
   return [...new Set(list)].filter(m => m!=='gemini-2.5-pro' || m===pick || m===custom);
 }
@@ -368,8 +372,8 @@ async function callGemini(prompt, json=true){
   let lastErr = new Error('Không gọi được Gemini.');
   for(const model of orderedModels()){
     for(let tries=0; tries<getKeys().length; tries++){
-      const key = nextKey();
-      if(!key){ lastErr = new QuotaError('Tất cả key đều đang hết hạn mức hoặc không hợp lệ.'); break; }
+      const key = nextKey(model);
+      if(!key){ lastErr = new QuotaError('Tất cả key đều đang hết hạn mức hoặc không hợp lệ.'); if(model===orderedModels()[0]) log(`⚠ ${model}: mọi key đều hết lượt → chuyển model dự phòng`); break; }
       let res;
       try{
         res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
@@ -381,11 +385,11 @@ async function callGemini(prompt, json=true){
         const j = await res.json();
         const txt = (j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
         if(!txt){ lastErr = new Error(`${model}: phản hồi rỗng (${j.candidates?.[0]?.finishReason || j.promptFeedback?.blockReason || 'không rõ'})`); break; }
-        $('modelNow').textContent = 'Model: ' + model;
+        $('modelNow').textContent = `Model: ${model} · key …${key.slice(-4)}`;
         return txt;
       }
       const body = await res.text();
-      if(res.status===429){ keyState[key] = {until: Date.now()+60000}; lastErr = new QuotaError('Key ...'+key.slice(-4)+' hết hạn mức (429).'); continue; }
+      if(res.status===429){ keyState[model+'|'+key] = {until: Date.now()+60000}; lastErr = new QuotaError('Key ...'+key.slice(-4)+' hết hạn mức (429).'); continue; }
       if(res.status===403 || (res.status===400 && /API_KEY_INVALID|API key not valid|API_KEY/i.test(body))){ keyState[key] = {bad:true}; lastErr = new Error('Key ...'+key.slice(-4)+' không hợp lệ.'); continue; }
       lastErr = new Error(`${model}: HTTP ${res.status} – ${(body.match(/"message":\s*"([^"]+)/)||[])[1] || 'lỗi máy chủ'}`);
       log(`⚠ ${lastErr.message} → thử model kế tiếp`);
@@ -662,7 +666,7 @@ document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('c
 
 // Modal cài đặt
 function renderModels(){
-  const cur = store.get('model','gemini-2.5-flash');
+  const cur = store.get('model', DEFAULT_MODEL);
   $('models').innerHTML = MODELS.map(m => `<div class="mcard ${m.id===cur?'on':''}" data-id="${m.id}"><b>${m.name}</b>${m.note}</div>`).join('');
   $('models').querySelectorAll('.mcard').forEach(c => c.onclick = () => { store.set('model', c.dataset.id); renderModels(); });
 }
