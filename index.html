@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giáo án Song ngữ – Dịch file Word giữ định dạng</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  :root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--muted:#6b7385;--line:#e3e7ef;--pri:#1f5fbf;--pri2:#174a96;--ok:#1d8a4e;--err:#c62828;--chip:#eef3fc}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+  header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 20px;flex-wrap:wrap}
+  .logo{font-weight:700;font-size:19px;color:var(--pri)} .logo small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+  header .sp{flex:1}
+  .getkey{color:var(--err);font-weight:600;font-size:13px;text-decoration:none}
+  .modelnow{font-size:12px;color:var(--muted);background:var(--chip);padding:4px 10px;border-radius:99px}
+  main{max-width:1100px;margin:20px auto;padding:0 16px;display:grid;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .card h2{margin:0 0 12px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--pri);color:#fff;font-size:13px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px}
+  button:hover{border-color:var(--pri)}
+  button.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+  button.pri:hover{background:var(--pri2)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tabs button.on{background:var(--chip);border-color:var(--pri);color:var(--pri);font-weight:600}
+  .drop{border:2px dashed #b9c6de;border-radius:12px;padding:28px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
+  .drop.hover{background:var(--chip);border-color:var(--pri)}
+  .drop b{color:var(--ink)}
+  textarea,input[type=text],select{font:inherit;width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink)}
+  textarea{resize:vertical}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  label.f{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+  .radios label{display:block;margin:4px 0;cursor:pointer}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;flex:1;min-width:160px}
+  .bar i{display:block;height:100%;width:0;background:var(--pri);transition:width .3s}
+  #log{font-size:13px;color:var(--muted);margin-top:8px;white-space:pre-wrap;max-height:120px;overflow:auto}
+  .fileinfo{margin-top:10px;font-size:14px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}
+  th{background:#f8f9fc;position:sticky;top:0}
+  td.n{color:var(--muted);width:36px}
+  td.src{width:46%;white-space:pre-wrap}
+  td textarea{min-height:44px}
+  tr.err td.src{border-left:3px solid var(--err)}
+  .ph{background:#fff4d6;border-radius:4px;padding:0 3px;font-size:12px;color:#8a6100}
+  .previewbox{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  .hint{font-size:13px;color:var(--muted)}
+  .modal{position:fixed;inset:0;background:rgba(20,28,45,.45);display:none;place-items:center;z-index:20;padding:16px}
+  .modal.show{display:grid}
+  .modal .box{background:#fff;border-radius:14px;max-width:620px;width:100%;padding:22px;max-height:92vh;overflow:auto}
+  .modal h3{margin:0 0 6px}
+  .models{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:8px 0}
+  .mcard{border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;font-size:13px}
+  .mcard b{display:block;font-size:14px}
+  .mcard.on{border-color:var(--pri);background:var(--chip)}
+  .secret{-webkit-text-security:disc}
+  .ok{color:var(--ok)} .bad{color:var(--err)}
+  @media (max-width:640px){td.src{width:auto} header{padding:10px 12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Giáo án Song ngữ<small>Dịch file Word giữ nguyên định dạng, công thức · Gemini AI</small></div>
+  <div class="sp"></div>
+  <span class="modelnow" id="modelNow">Model: –</span>
+  <a class="getkey" href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">Lấy API key để sử dụng app</a>
+  <button id="btnSettings">⚙ Cài đặt API key</button>
+</header>
+
+<main>
+  <section class="card">
+    <h2><span class="num">1</span>Nguồn cần dịch</h2>
+    <div class="tabs">
+      <button class="on" data-tab="file">Tải file Word (.docx)</button>
+      <button data-tab="paste">Dán văn bản</button>
+    </div>
+    <div id="tab-file">
+      <div class="drop" id="drop">
+        <b>Kéo thả file .docx vào đây</b> hoặc bấm để chọn file<br>
+        <span class="hint">Giáo án, đề kiểm tra, phiếu học tập… Bảng biểu, hình ảnh, công thức toán (Equation) được giữ nguyên.</span>
+      </div>
+      <input type="file" id="file" accept=".docx" hidden>
+    </div>
+    <div id="tab-paste" hidden>
+      <textarea id="pasteText" rows="8" placeholder="Dán nội dung giáo án vào đây, mỗi dòng là một đoạn…"></textarea>
+      <div class="row" style="margin-top:8px"><button id="btnUsePaste">Dùng văn bản này</button><span class="hint">App sẽ tạo file Word từ văn bản rồi dịch như file tải lên.</span></div>
+    </div>
+    <div class="fileinfo" id="fileInfo"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>Tuỳ chọn dịch</h2>
+    <div class="radios" style="margin-bottom:14px">
+      <label class="f">Công cụ dịch</label>
+      <label><input type="radio" name="engine" value="gemini" checked> <b>Gemini AI</b> – chất lượng cao, nhiều ngôn ngữ, giữ đúng thuật ngữ; cần mạng và API key</label>
+      <label><input type="radio" name="engine" value="offline"> <b>Offline trên máy</b> – Việt ↔ Anh, không cần API key; chỉ cần mạng ở lần tải mô hình đầu tiên (~100 MB)</label>
+      <div id="offlineBox" class="row" hidden style="margin-top:6px">
+        <button id="btnLoadModel">Tải mô hình về máy</button>
+        <span id="modelStatus" class="hint">Chưa tải mô hình.</span>
+      </div>
+    </div>
+    <div class="grid">
+      <div>
+        <label class="f">Dịch sang</label>
+        <select id="lang">
+          <option>tiếng Anh</option><option>tiếng Việt</option><option>tiếng Trung (giản thể)</option>
+          <option>tiếng Nhật</option><option>tiếng Hàn</option><option>tiếng Pháp</option><option>tiếng Đức</option>
+        </select>
+        <label class="f" style="margin-top:10px">Môn học / ngữ cảnh (không bắt buộc)</label>
+        <input type="text" id="ctx" placeholder="VD: Toán 8 – chương trình song ngữ Cambridge">
+      </div>
+      <div>
+        <label class="f">Cách trình bày</label>
+        <div class="radios">
+          <label><input type="radio" name="mode" value="below" checked> Song ngữ: bản dịch ở dòng ngay dưới</label>
+          <label><input type="radio" name="mode" value="inline"> Song ngữ: bản dịch trong ngoặc, cùng đoạn</label>
+          <label><input type="radio" name="mode" value="replace"> Chỉ giữ bản dịch (thay bản gốc)</label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label><input type="checkbox" id="italic" checked> In nghiêng bản dịch</label>
+          <label>Màu chữ <input type="color" id="color" value="#1f4e79"></label>
+        </div>
+      </div>
+      <div>
+        <label class="f">Bảng thuật ngữ bắt buộc (mỗi dòng: gốc = dịch)</label>
+        <textarea id="glossary" rows="5" placeholder="Phương trình bậc hai = quadratic equation&#10;Hoạt động khởi động = Warm-up activity&#10;Phẩm chất = Qualities"></textarea>
+      </div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="pri" id="btnTranslate" disabled>Bắt đầu dịch</button>
+      <button id="btnStop" hidden>Dừng</button>
+      <div class="bar"><i id="barFill"></i></div>
+      <span id="progressTxt" class="hint">0/0</span>
+    </div>
+    <div id="log"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>Xem trước, sửa và tải về</h2>
+    <p class="hint" style="margin-top:0">Có thể sửa trực tiếp bản dịch. Giữ nguyên các ký hiệu <span class="ph">⟦0⟧</span> – đó là vị trí công thức/hình ảnh.</p>
+    <div class="row" style="margin-bottom:10px">
+      <button class="pri" id="btnExport" disabled>⬇ Tải file Word song ngữ</button>
+      <button id="btnRetryErr" disabled>Dịch lại các đoạn lỗi</button>
+    </div>
+    <div class="previewbox"><table><thead><tr><th>#</th><th>Bản gốc</th><th>Bản dịch</th></tr></thead><tbody id="rows"><tr><td colspan="3" class="hint">Chưa có nội dung.</td></tr></tbody></table></div>
+  </section>
+</main>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <h3>Cài đặt Gemini API key</h3>
+    <p class="hint">Lấy key miễn phí tại <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">aistudio.google.com/api-keys</a>. Có thể nhập <b>nhiều key</b> (mỗi dòng một key): khi key này hết hạn mức, app tự chuyển sang key khác. Key chỉ lưu trên trình duyệt của máy này.</p>
+    <textarea id="keys" rows="4" class="secret" placeholder="AIza…&#10;AIza…"></textarea>
+    <div class="row" style="margin-top:6px">
+      <label><input type="checkbox" id="showKeys"> Hiện key</label>
+      <button id="btnTestKey">Kiểm tra key</button>
+      <button id="btnClearKey">Xoá key khỏi máy</button>
+      <span id="keyMsg" class="hint"></span>
+    </div>
+    <h3 style="margin-top:16px;font-size:15px">Model ưu tiên</h3>
+    <p class="hint" style="margin:0">Nếu model lỗi hoặc quá tải, app tự chuyển sang model kế tiếp.</p>
+    <div class="models" id="models"></div>
+    <label class="f">Hoặc nhập tên model khác</label>
+    <input type="text" id="customModel" placeholder="VD: gemini-3-pro-preview">
+    <p class="hint" style="margin:14px 0 0">Không có key? <a href="#" id="useOffline">Dùng chế độ dịch Offline (Việt ↔ Anh)</a>.</p>
+    <div class="row" style="margin-top:16px;justify-content:flex-end">
+      <button id="btnCloseModal">Đóng</button>
+      <button class="pri" id="btnSaveKey">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================== Hằng số & trạng thái ================== */
+const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const M = 'http://schemas.openxmlformats.org/officeDocument/2006/math';
+const XMLNS = 'http://www.w3.org/XML/1998/namespace';
+const MODELS = [
+  {id:'gemini-2.5-flash', name:'Gemini 2.5 Flash', note:'Mặc định · cân bằng'},
+  {id:'gemini-3-flash-preview', name:'Gemini 3 Flash', note:'Bản preview · mới hơn'},
+  {id:'gemini-2.5-flash-lite', name:'Gemini 2.5 Flash-Lite', note:'Nhanh, tiết kiệm'},
+  {id:'gemini-2.5-pro', name:'Gemini 2.5 Pro', note:'Chất lượng cao · cần trả phí'},
+];
+const PART_RE = /^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/;
+const STOP = new Set(['oMath','oMathPara','drawing','pict','object','AlternateContent','txbxContent','footnoteReference','endnoteReference','footnoteRef','endnoteRef']);
+const SKIP = new Set(['pPr','rPr','instrText','delText','fldChar','proofErr','bookmarkStart','bookmarkEnd','lastRenderedPageBreak','del','moveFrom','commentRangeStart','commentRangeEnd','commentReference','separator','continuationSeparator','sym']);
+const RPR_ORDER = ['rStyle','rFonts','b','bCs','i','iCs','caps','smallCaps','strike','dstrike','outline','shadow','emboss','imprint','noProof','snapToGrid','vanish','webHidden','color','spacing','w','kern','position','sz','szCs','highlight','u','effect','bdr','shd','fitText','vertAlign','rtl','cs','em','lang','eastAsianLayout','specVanish','oMath'];
+
+const S = { zip:null, fileName:'', parts:[], units:[], running:false, stop:false };
+const $ = id => document.getElementById(id);
+const store = { get:(k,d)=>{try{const v=localStorage.getItem('gasn_'+k);return v===null?d:JSON.parse(v)}catch{return d}}, set:(k,v)=>localStorage.setItem('gasn_'+k,JSON.stringify(v)) };
+
+/* ================== Xử lý DOCX ================== */
+const kids = (n, ln) => Array.from(n.childNodes).filter(c => c.nodeType===1 && c.localName===ln);
+const child = (n, ln) => kids(n, ln)[0] || null;
+function hasAncestor(n, ln){ while((n=n.parentNode)) if(n.localName===ln) return true; return false; }
+function paragraphsOf(doc){ return Array.from(doc.getElementsByTagNameNS(W,'p')).filter(p => !hasAncestor(p,'Fallback')); }
+
+function extract(p){
+  let text = '', baseRPr = null; const objs = [];
+  (function walk(node){
+    for(const c of node.childNodes){
+      if(c.nodeType!==1) continue;
+      const ln = c.localName;
+      if(STOP.has(ln)){
+        const par = c.parentNode, inRun = par.localName==='r';
+        objs.push({node:c, inRun, rPr: inRun ? child(par,'rPr') : null, isMath: c.namespaceURI===M});
+        text += `⟦${objs.length-1}⟧`; continue;
+      }
+      if(SKIP.has(ln)) continue;
+      if(c.namespaceURI===W){
+        if(ln==='t'){ text += c.textContent; if(!baseRPr && c.textContent.trim() && c.parentNode.localName==='r') baseRPr = child(c.parentNode,'rPr') || 'none'; continue; }
+        if(ln==='tab'){ text += '\t'; continue; }
+        if(ln==='br' || ln==='cr'){ text += '\n'; continue; }
+        if(ln==='noBreakHyphen'){ text += '-'; continue; }
+      }
+      walk(c);
+    }
+  })(p);
+  return { text, objs, baseRPr: baseRPr==='none' ? null : baseRPr, hasField: p.getElementsByTagNameNS(W,'fldChar').length>0 || p.getElementsByTagNameNS(W,'instrText').length>0 };
+}
+
+async function loadDocx(buf, name){
+  const zip = await JSZip.loadAsync(buf);
+  const parts = [], units = [];
+  const names = Object.keys(zip.files).filter(n => PART_RE.test(n)).sort((a,b)=> (a==='word/document.xml'?-1:b==='word/document.xml'?1:a.localeCompare(b)));
+  for(const pn of names){
+    const xml = await zip.file(pn).async('string');
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    if(doc.getElementsByTagName('parsererror').length) continue;
+    const pi = parts.length; parts.push({name:pn, xml});
+    paragraphsOf(doc).forEach((p, idx) => {
+      const ex = extract(p);
+      if(!/\p{L}/u.test(ex.text.replace(/⟦\d+⟧/g,''))) return;
+      units.push({part:pi, idx, text: ex.text.replace(/\s+$/,''), trans:'', status:'todo'});
+    });
+  }
+  if(!units.length) throw new Error('Không tìm thấy đoạn văn bản nào để dịch trong file.');
+  Object.assign(S, {zip, parts, units, fileName:name});
+  $('fileInfo').innerHTML = `📄 <b>${esc(name)}</b> – ${units.length} đoạn cần dịch` + (parts.length>1 ? ` (gồm cả đầu/chân trang, chú thích)` : '');
+  $('btnTranslate').disabled = false;
+  renderRows(); updateProgress();
+}
+
+function setRProp(doc, rPr, name, val){
+  kids(rPr, name).forEach(n => rPr.removeChild(n));
+  const el = doc.createElementNS(W, 'w:'+name);
+  if(val) el.setAttributeNS(W, 'w:val', val);
+  const my = RPR_ORDER.indexOf(name);
+  const after = Array.from(rPr.childNodes).find(c => c.nodeType===1 && (RPR_ORDER.indexOf(c.localName)>my || RPR_ORDER.indexOf(c.localName)===-1));
+  rPr.insertBefore(el, after || null);
+}
+
+function makeRuns(doc, text, baseRPr, styled, style){
+  const out = [];
+  for(const seg of text.split(/(\t|\n)/)){
+    if(seg==='') continue;
+    const r = doc.createElementNS(W,'w:r');
+    const rPr = baseRPr ? baseRPr.cloneNode(true) : doc.createElementNS(W,'w:rPr');
+    kids(rPr,'rPrChange').forEach(n=>rPr.removeChild(n));
+    if(styled){
+      if(style.italic){ setRProp(doc,rPr,'i'); setRProp(doc,rPr,'iCs'); }
+      if(style.color) setRProp(doc,rPr,'color',style.color);
+    }
+    if(rPr.childNodes.length) r.appendChild(rPr);
+    if(seg==='\t') r.appendChild(doc.createElementNS(W,'w:tab'));
+    else if(seg==='\n') r.appendChild(doc.createElementNS(W,'w:br'));
+    else { const t = doc.createElementNS(W,'w:t'); t.setAttributeNS(XMLNS,'xml:space','preserve'); t.textContent = seg; r.appendChild(t); }
+    out.push(r);
+  }
+  return out;
+}
+
+function cloneObj(doc, o){
+  const c = o.node.cloneNode(true);
+  if(!o.inRun) return c;
+  const r = doc.createElementNS(W,'w:r');
+  if(o.rPr) r.appendChild(o.rPr.cloneNode(true));
+  r.appendChild(c); return r;
+}
+
+function applyUnit(p, trans, mode, style){
+  const doc = p.ownerDocument, ex = extract(p);
+  if(mode==='inline'){
+    const t = ' (' + trans.replace(/⟦\d+⟧/g,'').replace(/\s+/g,' ').trim() + ')';
+    makeRuns(doc, t, ex.baseRPr, true, style).forEach(r => p.appendChild(r));
+    return;
+  }
+  if(mode==='replace' && ex.hasField) return; // tránh làm hỏng trường (mục lục, số trang…)
+  const np = doc.createElementNS(W,'w:p');
+  const pPr = child(p,'pPr');
+  if(pPr){
+    const c = pPr.cloneNode(true);
+    if(mode==='below') ['numPr','sectPr','pageBreakBefore','pPrChange'].forEach(n => kids(c,n).forEach(x=>c.removeChild(x)));
+    np.appendChild(c);
+  }
+  const styled = mode==='below', used = new Set();
+  trans.split(/⟦(\d+)⟧/).forEach((seg, i) => {
+    if(i%2===0){ if(seg) makeRuns(doc, seg, ex.baseRPr, styled, style).forEach(r=>np.appendChild(r)); return; }
+    const k = +seg, o = ex.objs[k];
+    if(!o || used.has(k)) return; used.add(k);
+    if(mode==='below' && !o.isMath) return; // song ngữ: không lặp lại hình ảnh
+    np.appendChild(cloneObj(doc, o));
+  });
+  ex.objs.forEach((o,k) => { if(!used.has(k) && (mode==='replace' || o.isMath)) np.appendChild(cloneObj(doc,o)); });
+  if(mode==='below') p.parentNode.insertBefore(np, p.nextSibling);
+  else p.parentNode.replaceChild(np, p);
+}
+
+async function exportDocx(){
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  const style = { italic: $('italic').checked, color: $('color').value.replace('#','').toUpperCase() };
+  const zip = await JSZip.loadAsync(await S.zip.generateAsync({type:'arraybuffer'}));
+  for(let pi=0; pi<S.parts.length; pi++){
+    const part = S.parts[pi];
+    const doc = new DOMParser().parseFromString(part.xml, 'application/xml');
+    const ps = paragraphsOf(doc);
+    const jobs = S.units.filter(u => u.part===pi && u.trans.trim()).map(u => ({p: ps[u.idx], trans: u.trans}));
+    for(const j of jobs.reverse()) if(j.p) applyUnit(j.p, j.trans, mode, style);
+    let out = new XMLSerializer().serializeToString(doc);
+    if(!out.startsWith('<?xml')) out = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + out;
+    zip.file(part.name, out);
+  }
+  const blob = await zip.generateAsync({type:'blob', mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document', compression:'DEFLATE'});
+  const suffix = mode==='replace' ? '_ban-dich' : '_song-ngu';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = S.fileName.replace(/\.docx$/i,'') + suffix + '.docx';
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+  log('✅ Đã xuất file: ' + a.download);
+}
+
+async function docxFromText(text){
+  const paras = text.replace(/\r/g,'').split('\n');
+  const z = new JSZip();
+  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+  z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  z.file('word/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="${W}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="26"/><w:szCs w:val="26"/><w:lang w:val="vi-VN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="288" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>`);
+  const body = paras.map(l => l.trim() ? `<w:p><w:r><w:t xml:space="preserve">${escXml(l)}</w:t></w:r></w:p>` : '<w:p/>').join('');
+  z.file('word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W}" xmlns:m="${M}"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1418" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+  return z.generateAsync({type:'arraybuffer'});
+}
+
+/* ================== Gemini: nhiều key + model dự phòng ================== */
+const keyState = {}; let keyCursor = 0;
+function getKeys(){ return (store.get('keys','')||'').split(/\s+/).map(s=>s.trim()).filter(Boolean); }
+function nextKey(){
+  const keys = getKeys(), now = Date.now();
+  for(let i=0;i<keys.length;i++){
+    const k = keys[(keyCursor+i) % keys.length], st = keyState[k] || {};
+    if(!st.bad && !(st.until>now)){ keyCursor = (keyCursor+i+1) % keys.length; return k; }
+  }
+  return null;
+}
+function orderedModels(){
+  const pick = store.get('model','gemini-2.5-flash'), custom = (store.get('customModel','')||'').trim();
+  const list = [custom, pick, ...MODELS.map(m=>m.id)].filter(Boolean);
+  return [...new Set(list)].filter(m => m!=='gemini-2.5-pro' || m===pick || m===custom);
+}
+class QuotaError extends Error {}
+
+async function callGemini(prompt, json=true){
+  if(!getKeys().length){ openModal(); throw new Error('Chưa có API key.'); }
+  let lastErr = new Error('Không gọi được Gemini.');
+  for(const model of orderedModels()){
+    for(let tries=0; tries<getKeys().length; tries++){
+      const key = nextKey();
+      if(!key){ lastErr = new QuotaError('Tất cả key đều đang hết hạn mức hoặc không hợp lệ.'); break; }
+      let res;
+      try{
+        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+          method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':key},
+          body: JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}], generationConfig: json ? {temperature:0.2, responseMimeType:'application/json'} : {temperature:0}})
+        });
+      }catch(e){ lastErr = new Error('Lỗi mạng: ' + e.message); break; }
+      if(res.ok){
+        const j = await res.json();
+        const txt = (j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+        if(!txt){ lastErr = new Error(`${model}: phản hồi rỗng (${j.candidates?.[0]?.finishReason || j.promptFeedback?.blockReason || 'không rõ'})`); break; }
+        $('modelNow').textContent = 'Model: ' + model;
+        return txt;
+      }
+      const body = await res.text();
+      if(res.status===429){ keyState[key] = {until: Date.now()+60000}; lastErr = new QuotaError('Key ...'+key.slice(-4)+' hết hạn mức (429).'); continue; }
+      if(res.status===403 || (res.status===400 && /API_KEY_INVALID|API key not valid|API_KEY/i.test(body))){ keyState[key] = {bad:true}; lastErr = new Error('Key ...'+key.slice(-4)+' không hợp lệ.'); continue; }
+      lastErr = new Error(`${model}: HTTP ${res.status} – ${(body.match(/"message":\s*"([^"]+)/)||[])[1] || 'lỗi máy chủ'}`);
+      log(`⚠ ${lastErr.message} → thử model kế tiếp`);
+      break; // 404 / 500 / 503 → chuyển model
+    }
+  }
+  throw lastErr;
+}
+
+function buildPrompt(items){
+  const lang = $('lang').value, ctx = $('ctx').value.trim(), gl = $('glossary').value.trim();
+  return `Bạn là biên dịch viên chuyên nghiệp chuyên dịch giáo án, đề kiểm tra và tài liệu giáo dục cho chương trình song ngữ.
+Dịch nội dung "t" của từng mục trong "items" sang ${lang}.${ctx ? '\nNgữ cảnh: ' + ctx : ''}
+Quy tắc:
+- Giữ NGUYÊN các ký hiệu giữ chỗ dạng ⟦số⟧ (là công thức, hình ảnh), đặt đúng vị trí tương ứng trong câu dịch.
+- Giữ nguyên ký tự xuống dòng \\n và tab \\t, ký hiệu đầu dòng và số thứ tự (I., 1., a), -, +, *), số liệu, đơn vị, tên riêng.
+- Văn phong sư phạm, dùng thuật ngữ chuẩn của sách giáo khoa và chương trình quốc tế, ngắn gọn, tự nhiên.
+- Mục nào đã ở ${lang} thì trả lại nguyên văn. Không thêm giải thích.${gl ? '\n- BẮT BUỘC dùng đúng bảng thuật ngữ sau:\n' + gl : ''}
+Chỉ trả về JSON đúng dạng {"items":[{"id":số,"t":"bản dịch"}]}, đủ tất cả id.
+
+${JSON.stringify({items})}`;
+}
+
+function parseJson(txt){
+  txt = txt.trim().replace(/^```(?:json)?\s*/i,'').replace(/```$/,'');
+  const j = JSON.parse(txt);
+  return Array.isArray(j) ? j : (j.items || []);
+}
+
+function makeBatches(list, maxChars=3500, maxItems=30){
+  const out = []; let cur = [], len = 0;
+  for(const u of list){
+    if(cur.length && (len + u.text.length > maxChars || cur.length >= maxItems)){ out.push(cur); cur=[]; len=0; }
+    cur.push(u); len += u.text.length;
+  }
+  if(cur.length) out.push(cur);
+  return out;
+}
+
+async function translateBatch(batch){
+  const items = batch.map(u => ({id: S.units.indexOf(u), t: u.text}));
+  let waits = 0;
+  while(true){
+    if(S.stop) return;
+    try{
+      const res = parseJson(await callGemini(buildPrompt(items)));
+      const map = new Map(res.map(r => [Number(r.id), String(r.t ?? '')]));
+      for(const u of batch){
+        const t = map.get(S.units.indexOf(u));
+        if(t && t.trim()){
+          const okIds = new Set((u.text.match(/⟦\d+⟧/g)||[]));
+          u.trans = t.replace(/⟦\d+⟧/g, m => okIds.has(m) ? m : '');
+          u.status = 'done';
+        } else u.status = 'error';
+        renderRow(u);
+      }
+      return;
+    }catch(e){
+      if(e instanceof QuotaError && waits < 2){
+        waits++; log(`⏳ ${e.message} Chờ 60 giây rồi thử lại (lần ${waits}/2)…`);
+        await sleep(61000); continue;
+      }
+      if(e instanceof SyntaxError && batch.length > 1){ // JSON hỏng → chia nhỏ
+        const h = Math.ceil(batch.length/2);
+        await translateBatch(batch.slice(0,h)); await translateBatch(batch.slice(h)); return;
+      }
+      if(e instanceof QuotaError){ S.stop = true; log('⛔ Hết hạn mức API. Hãy thêm key khác (tài khoản Gmail khác) trong Cài đặt hoặc thử lại sau.'); }
+      batch.forEach(u => { u.status='error'; renderRow(u); });
+      log('❌ ' + e.message);
+      return;
+    }finally{ updateProgress(); }
+  }
+}
+
+async function runTranslate(onlyErrors=false){
+  if(S.running) return;
+  const off = engine()==='offline';
+  if(!off && !getKeys().length){ openModal(); return; }
+  savePrefs();
+  const list = S.units.filter(u => onlyErrors ? u.status==='error' : u.status!=='done');
+  if(!list.length){ log('Tất cả các đoạn đã được dịch.'); return; }
+  S.running = true; S.stop = false;
+  $('btnTranslate').disabled = true; $('btnStop').hidden = false; $('btnRetryErr').disabled = true;
+  log(`▶ Bắt đầu dịch ${list.length} đoạn sang ${$('lang').value}…`);
+  let okStart = true;
+  if(off){ try{ await ensureModel(); }catch(e){ log('❌ ' + e.message); okStart = false; } }
+  const batches = okStart ? (off ? makeBatches(list, 1500, 10) : makeBatches(list)) : [];
+  const workers = off ? 1 : Math.min(getKeys().length > 1 ? 3 : 2, batches.length);
+  let i = 0;
+  await Promise.all(Array.from({length:workers}, async () => { while(i < batches.length && !S.stop){ const b = batches[i++]; await (off ? translateBatchOffline(b) : translateBatch(b)); } }));
+  S.running = false;
+  $('btnTranslate').disabled = false; $('btnStop').hidden = true;
+  const err = S.units.filter(u=>u.status==='error').length;
+  log(S.stop ? '⏹ Đã dừng.' : (err ? `Xong, còn ${err} đoạn lỗi – bấm "Dịch lại các đoạn lỗi".` : '✅ Dịch xong toàn bộ. Kiểm tra lại rồi bấm "Tải file Word song ngữ".'));
+  updateProgress();
+}
+
+async function retranslateOne(u){
+  if(S.running) return;
+  u.status = 'todo'; renderRow(u);
+  if(engine()==='offline'){ try{ await ensureModel(); }catch(e){ log('❌ '+e.message); return; } await translateBatchOffline([u]); }
+  else await translateBatch([u]);
+  updateProgress();
+}
+
+/* ================== Dịch offline (OPUS-MT chạy trong trình duyệt) ================== */
+const OFFLINE_MODELS = {'tiếng Anh':'Xenova/opus-mt-vi-en', 'tiếng Việt':'Xenova/opus-mt-en-vi'};
+const PREFIX_RE = /^(\s*(?:[IVXLC]+\.|\d+(?:\.\d+)*[.)]|[a-zA-Zđ][.)]|[-+*•–●○▪])\s*)/;
+let worker = null, reqId = 0; const pending = new Map(), loadedModels = new Set(), dl = {};
+function engine(){ return document.querySelector('input[name=engine]:checked').value; }
+function getWorker(){
+  if(worker) return worker;
+  if(location.protocol==='file:') throw new Error('Chế độ offline cần mở app qua http (chạy file Mo-app.bat hoặc dùng bản trên web), không mở trực tiếp file index.html.');
+  worker = new Worker('offline-worker.js', {type:'module'});
+  worker.onmessage = e => {
+    const m = e.data;
+    if(m.type==='progress'){ showModelProgress(m); return; }
+    const p = pending.get(m.id); if(!p) return; pending.delete(m.id);
+    m.error ? p.reject(new Error(m.error)) : p.resolve(m.result);
+  };
+  worker.onerror = e => { const err = new Error('Không khởi động được bộ dịch offline: ' + (e.message || 'lỗi tải thư viện (kiểm tra mạng ở lần đầu)')); pending.forEach(p=>p.reject(err)); pending.clear(); worker = null; };
+  return worker;
+}
+function workerCall(msg){ return new Promise((resolve, reject) => { const id = ++reqId; pending.set(id, {resolve, reject}); try{ getWorker().postMessage({...msg, id}); }catch(e){ pending.delete(id); reject(e); } }); }
+function showModelProgress(m){
+  if(m.status!=='progress' || !m.total) return;
+  dl[m.file] = {l:m.loaded, t:m.total};
+  const v = Object.values(dl), L = v.reduce((a,b)=>a+b.l,0), T = v.reduce((a,b)=>a+b.t,0);
+  $('modelStatus').textContent = `Đang tải mô hình… ${Math.round(L/T*100)}% (${(L/1e6).toFixed(0)}/${(T/1e6).toFixed(0)} MB)`;
+}
+async function ensureModel(){
+  const model = OFFLINE_MODELS[$('lang').value];
+  if(!model) throw new Error('Chế độ offline chỉ dịch Việt ↔ Anh. Hãy chọn "tiếng Anh" hoặc "tiếng Việt".');
+  if(!loadedModels.has(model)){
+    $('modelStatus').textContent = 'Đang chuẩn bị mô hình (lần đầu cần mạng để tải ~100 MB)…';
+    await workerCall({type:'load', model}); loadedModels.add(model);
+  }
+  $('modelStatus').innerHTML = `<span class="ok">✓ Mô hình ${model.split('/')[1]} sẵn sàng – dịch không cần mạng</span>`;
+  $('modelNow').textContent = 'Offline: ' + model.split('/')[1];
+  return model;
+}
+function planOffline(text){
+  const plan = [];
+  for(const part of text.split(/(⟦\d+⟧|\n|\t)/)){
+    if(!part) continue;
+    if(/^⟦\d+⟧$/.test(part) || !/\p{L}/u.test(part)){ plan.push(part); continue; }
+    const pre = (part.match(PREFIX_RE) || [''])[0];
+    let core = part.slice(pre.length);
+    const lead = core.match(/^\s*/)[0], trail = core.match(/\s*$/)[0];
+    core = core.trim();
+    if(!/\p{L}/u.test(core)){ plan.push(part); continue; }
+    const letters = core.replace(/[^\p{L}]/gu, '');
+    const caps = letters.length > 2 && letters === letters.toUpperCase() && letters !== letters.toLowerCase();
+    const src = caps ? core.charAt(0) + core.slice(1).toLowerCase() : core;
+    plan.push({pre: pre + lead, post: trail, caps, sents: src.split(/(?<=[.!?…;])\s+/).filter(Boolean)});
+  }
+  return plan;
+}
+async function translateBatchOffline(batch){
+  try{
+    const model = await ensureModel();
+    const plans = batch.map(u => planOffline(u.text)), flat = [];
+    plans.forEach(pl => pl.forEach(x => { if(typeof x==='object') flat.push(...x.sents); }));
+    const out = [];
+    for(let i=0; i<flat.length; i+=8){
+      if(S.stop) return;
+      out.push(...await workerCall({type:'translate', model, texts: flat.slice(i, i+8)}));
+    }
+    let k = 0;
+    batch.forEach((u, bi) => {
+      u.trans = plans[bi].map(x => {
+        if(typeof x==='string') return x;
+        const t = x.sents.map(s => { const r = (out[k++] || '').trim(); return /^\p{Ll}/u.test(s) ? r.charAt(0).toLowerCase() + r.slice(1) : r; }).join(' ');
+        return x.pre + (x.caps ? t.toUpperCase() : t) + x.post;
+      }).join('');
+      u.status = u.trans.trim() ? 'done' : 'error'; renderRow(u);
+    });
+  }catch(e){
+    batch.forEach(u => { u.status='error'; renderRow(u); });
+    log('❌ ' + e.message);
+  }finally{ updateProgress(); }
+}
+function onEngineChange(){
+  const off = engine()==='offline';
+  $('offlineBox').hidden = !off;
+  Array.from($('lang').options).forEach(o => o.disabled = off && !OFFLINE_MODELS[o.value]);
+  if(off && !OFFLINE_MODELS[$('lang').value]) $('lang').value = 'tiếng Anh';
+  $('glossary').disabled = off; $('ctx').disabled = off;
+  $('glossary').title = $('ctx').title = off ? 'Chỉ dùng với Gemini AI' : '';
+  $('modelNow').textContent = off ? 'Offline: ' + (OFFLINE_MODELS[$('lang').value]||'').split('/')[1] : 'Model: ' + orderedModels()[0];
+}
+
+/* ================== Giao diện ================== */
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function escXml(s){ return esc(s).replace(/'/g,'&apos;'); }
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function log(msg){ const el=$('log'); el.textContent += (el.textContent?'\n':'') + msg; el.scrollTop = el.scrollHeight; }
+
+function renderRows(){
+  const tb = $('rows'); tb.innerHTML = '';
+  S.units.forEach((u,i) => {
+    const tr = document.createElement('tr'); tr.id = 'row'+i;
+    tr.innerHTML = `<td class="n">${i+1}</td><td class="src"></td><td><textarea rows="2"></textarea><div class="row" style="margin-top:4px"><button class="redo" style="padding:3px 10px;font-size:12px">↻ Dịch lại</button><span class="st hint"></span></div></td>`;
+    tr.querySelector('.src').innerHTML = esc(u.text).replace(/⟦(\d+)⟧/g, '<span class="ph">⟦$1⟧</span>');
+    const ta = tr.querySelector('textarea');
+    ta.addEventListener('input', () => { u.trans = ta.value; if(ta.value.trim()) u.status='done'; updateProgress(); });
+    tr.querySelector('.redo').onclick = () => retranslateOne(u);
+    tb.appendChild(tr); renderRow(u);
+  });
+}
+function renderRow(u){
+  const tr = $('row'+S.units.indexOf(u)); if(!tr) return;
+  const ta = tr.querySelector('textarea');
+  if(document.activeElement !== ta) ta.value = u.trans;
+  ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight+2, 240)+'px';
+  tr.classList.toggle('err', u.status==='error');
+  tr.querySelector('.st').innerHTML = u.status==='error' ? '<span class="bad">Lỗi</span>' : u.status==='done' ? '<span class="ok">✓</span>' : '';
+}
+function updateProgress(){
+  const n = S.units.length, d = S.units.filter(u=>u.status==='done').length, e = S.units.filter(u=>u.status==='error').length;
+  $('barFill').style.width = (n ? d/n*100 : 0) + '%';
+  $('progressTxt').textContent = `${d}/${n}` + (e ? ` · ${e} lỗi` : '');
+  $('btnExport').disabled = !d;
+  $('btnRetryErr').disabled = !e || S.running;
+}
+
+async function handleFile(f){
+  if(!f) return;
+  if(!/\.docx$/i.test(f.name)){ alert('Vui lòng chọn file .docx (Word 2007 trở lên). File .doc cũ hãy mở bằng Word rồi Lưu thành .docx.'); return; }
+  $('log').textContent = '';
+  try{ await loadDocx(await f.arrayBuffer(), f.name); log('Đã đọc file. Chọn tuỳ chọn rồi bấm "Bắt đầu dịch".'); }
+  catch(e){ alert('Không đọc được file: ' + e.message); }
+}
+
+// Tabs
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x===b));
+  $('tab-file').hidden = b.dataset.tab!=='file'; $('tab-paste').hidden = b.dataset.tab!=='paste';
+});
+// Drop zone
+const drop = $('drop');
+drop.onclick = () => $('file').click();
+$('file').onchange = e => handleFile(e.target.files[0]);
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('hover'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('hover'); }));
+drop.addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
+$('btnUsePaste').onclick = async () => {
+  const t = $('pasteText').value; if(!t.trim()) return;
+  $('log').textContent = '';
+  try{ await loadDocx(await docxFromText(t), 'van-ban.docx'); log('Đã nhận văn bản. Bấm "Bắt đầu dịch".'); } catch(e){ alert(e.message); }
+};
+$('btnTranslate').onclick = () => runTranslate(false);
+$('btnRetryErr').onclick = () => runTranslate(true);
+$('btnStop').onclick = () => { S.stop = true; log('Đang dừng sau lượt hiện tại…'); };
+$('btnExport').onclick = () => exportDocx().catch(e => alert('Lỗi xuất file: ' + e.message));
+
+// Tuỳ chọn lưu lại
+function savePrefs(){
+  store.set('prefs', { engine: engine(), lang:$('lang').value, ctx:$('ctx').value, glossary:$('glossary').value, italic:$('italic').checked, color:$('color').value,
+    mode: document.querySelector('input[name=mode]:checked').value });
+}
+(function loadPrefs(){
+  const p = store.get('prefs', null); if(!p) return;
+  $('lang').value = p.lang || 'tiếng Anh'; $('ctx').value = p.ctx || ''; $('glossary').value = p.glossary || '';
+  $('italic').checked = p.italic !== false; $('color').value = p.color || '#1f4e79';
+  const r = document.querySelector(`input[name=mode][value="${p.mode}"]`); if(r) r.checked = true;
+  const en = document.querySelector(`input[name=engine][value="${p.engine}"]`); if(en) en.checked = true;
+})();
+document.querySelectorAll('input[name=engine]').forEach(r => r.addEventListener('change', () => { onEngineChange(); savePrefs(); }));
+$('lang').addEventListener('change', onEngineChange);
+$('btnLoadModel').onclick = async () => { $('btnLoadModel').disabled = true; try{ await ensureModel(); }catch(e){ $('modelStatus').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; } $('btnLoadModel').disabled = false; };
+['lang','ctx','glossary','italic','color'].forEach(id => $(id).addEventListener('change', savePrefs));
+document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', savePrefs));
+
+// Modal cài đặt
+function renderModels(){
+  const cur = store.get('model','gemini-2.5-flash');
+  $('models').innerHTML = MODELS.map(m => `<div class="mcard ${m.id===cur?'on':''}" data-id="${m.id}"><b>${m.name}</b>${m.note}</div>`).join('');
+  $('models').querySelectorAll('.mcard').forEach(c => c.onclick = () => { store.set('model', c.dataset.id); renderModels(); });
+}
+function openModal(){ $('keys').value = store.get('keys',''); $('customModel').value = store.get('customModel',''); $('keyMsg').textContent=''; renderModels(); $('modal').classList.add('show'); }
+function closeModal(){ $('modal').classList.remove('show'); }
+$('btnSettings').onclick = openModal;
+$('btnCloseModal').onclick = () => { if(getKeys().length) closeModal(); else $('keyMsg').innerHTML = '<span class="bad">Cần nhập ít nhất một API key để dùng app.</span>'; };
+$('showKeys').onchange = e => $('keys').classList.toggle('secret', !e.target.checked);
+$('btnSaveKey').onclick = () => {
+  store.set('keys', $('keys').value.trim()); store.set('customModel', $('customModel').value.trim());
+  for(const k in keyState) delete keyState[k];
+  if(!getKeys().length){ $('keyMsg').innerHTML = '<span class="bad">Chưa có key nào.</span>'; return; }
+  closeModal(); $('modelNow').textContent = 'Model: ' + orderedModels()[0];
+};
+$('btnClearKey').onclick = () => { if(confirm('Xoá toàn bộ API key khỏi trình duyệt này?')){ store.set('keys',''); $('keys').value=''; $('keyMsg').textContent='Đã xoá.'; } };
+$('btnTestKey').onclick = async () => {
+  store.set('keys', $('keys').value.trim()); store.set('customModel', $('customModel').value.trim());
+  for(const k in keyState) delete keyState[k];
+  $('keyMsg').textContent = 'Đang kiểm tra…';
+  try{ await callGemini('Trả lời đúng một chữ: OK', false); $('keyMsg').innerHTML = '<span class="ok">✓ Key dùng được</span>'; }
+  catch(e){ $('keyMsg').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+};
+
+$('useOffline').onclick = e => { e.preventDefault(); document.querySelector('input[name=engine][value=offline]').checked = true; onEngineChange(); savePrefs(); closeModal(); };
+onEngineChange();
+if(!getKeys().length && engine()==='gemini') openModal();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
